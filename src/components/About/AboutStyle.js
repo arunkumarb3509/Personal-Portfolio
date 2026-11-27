@@ -1,19 +1,7 @@
 import styled from 'styled-components';
 
-
-
-export const SocialMediaIcons = styled.div`
-  display: flex;
-  margin-top: 1rem;
-`;
-
-export const SocialMediaIcon = styled.a`
-  display: inline-block;
-  margin: 0 1rem;
-  font-size: 1.5rem;
-  color: ${({ theme }) => theme.text_primary};
-  transition: color 0.2s ease-in-out;
-  &:hover {
-    color: ${({ theme }) => theme.primary};
-  }
-`;
+// AboutStyle kept for compatibility
+export const Container = styled.div``;
+export const Wrapper = styled.div``;
+export const Title = styled.h2``;
+export const Desc = styled.p``;

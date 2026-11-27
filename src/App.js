@@ -1,7 +1,6 @@
-
 import { ThemeProvider } from "styled-components";
-import { useState, useEffect } from "react";
-import { darkTheme, lightTheme } from './utils/Themes.js'
+import { useState, useEffect, useRef } from "react";
+import { darkTheme } from './utils/Themes.js'
 import Navbar from "./components/Navbar";
 import { BrowserRouter as Router } from 'react-router-dom';
 import './App.css';
@@ -10,45 +9,81 @@ import About from "./components/About";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
-// import Footer from "./components/Footer";
 import Experience from "./components/Experience";
 import Education from "./components/Education";
 import ProjectDetails from "./components/ProjectDetails";
-import styled, { ThemeConsumer } from 'styled-components';
+import styled from 'styled-components';
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
   overflow-x: hidden;
-`
-
-const Wrapper = styled.div`
-  background: linear-gradient(38.73deg, rgba(204, 0, 187, 0.15) 0%, rgba(201, 32, 184, 0) 50%), linear-gradient(141.27deg, rgba(0, 70, 209, 0) 50%, rgba(0, 70, 209, 0.15) 100%);
-  width: 100%;
-  clip-path: polygon(0 0, 100% 0, 100% 100%,30% 98%, 0 100%);
-`
+  position: relative;
+`;
 
 function App() {
-  const [darkMode, setDarkMode] = useState(true);
   const [openModal, setOpenModal] = useState({ state: false, project: null });
-  console.log(openModal)
+  const cursorRef = useRef(null);
+  const followerRef = useRef(null);
+
+  useEffect(() => {
+    const cursor = cursorRef.current;
+    const follower = followerRef.current;
+    if (!cursor || !follower) return;
+
+    let mouseX = 0, mouseY = 0;
+    let followerX = 0, followerY = 0;
+    let rafId;
+
+    const moveCursor = (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+    };
+
+    const animateFollower = () => {
+      followerX += (mouseX - followerX) * 0.12;
+      followerY += (mouseY - followerY) * 0.12;
+      follower.style.left = followerX + 'px';
+      follower.style.top = followerY + 'px';
+      rafId = requestAnimationFrame(animateFollower);
+    };
+
+    const handleHover = (e) => {
+      if (e.target.closest('a, button, [data-hoverable]')) {
+        follower.classList.add('hovering');
+      } else {
+        follower.classList.remove('hovering');
+      }
+    };
+
+    window.addEventListener('mousemove', moveCursor, { passive: true });
+    window.addEventListener('mouseover', handleHover, { passive: true });
+    rafId = requestAnimationFrame(animateFollower);
+
+    return () => {
+      window.removeEventListener('mousemove', moveCursor);
+      window.removeEventListener('mouseover', handleHover);
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
-      <Router >
+    <ThemeProvider theme={darkTheme}>
+      <Router>
+        <div className="custom-cursor" ref={cursorRef} />
+        <div className="cursor-follower" ref={followerRef} />
         <Navbar />
         <Body>
           <HeroSection />
-          <Wrapper>
-            <Skills />
-            <Experience />
-          </Wrapper>
+          <About />
+          <Skills />
+          <Experience />
           <Projects openModal={openModal} setOpenModal={setOpenModal} />
-          <Wrapper>
-            <Education />
-            <Contact />
-          </Wrapper>
-          {/* <Footer /> */}
+          <Education />
+          <Contact />
           {openModal.state &&
             <ProjectDetails openModal={openModal} setOpenModal={setOpenModal} />
           }
